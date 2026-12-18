@@ -19,4 +19,4 @@ Result: 29 proposals, 28 approved and 1 rejected. I rejected Ashtabula because a
 
 ## What I'd build next
 
-I'd map my review steps into a decision tree and automate the branches that always end the same way, like simple name fixes. Unpaid bills and judgment calls would still go to a person. I'd also add an alert for when a run stops.
+I'd map my review steps into a decision tree and automate the branches that always end the same way, like simple name fixes. Unpaid bills and judgment calls would still go to a person. I'd also add an alert for when the daily check fails, so someone knows that day.
