@@ -28,6 +28,14 @@ Claude Code wrote all of the code. My part was direction, checking and decisions
 
 ## What I'd build next
 
+My first step would be to map the review as a decision tree. Working the queue by hand showed me that most proposals follow the same few questions: is it the same building, is the owner changing, and is there both past revenue and an unpaid bill? I would write out every branch, mark which ones always end in the same answer, and automate those first.
+
+- **Clear-cut branches** (same address, same owner, only the name is out of date) could be approved automatically, once the tool's suggestions have matched a reviewer's decisions for long enough to trust them. Each one would be logged and easy to undo.
+- **Anything involving an unpaid bill, a judgment call or weak evidence** would still go to a person.
+- **Every rejection** would be used to correct the tree.
+
+After that:
+
 - Notice when an approved change is later undone in the CRM.
 - Check all parents for an existing account before creating a new one.
 - Add the website administrator as a contact on new accounts.
