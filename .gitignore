@@ -1,0 +1,10 @@
+# secrets and private prep: never in the public repo
+.env
+private/
+instructions/
+# run data
+*.db
+data/
+__pycache__/
+.venv/
+node_modules/

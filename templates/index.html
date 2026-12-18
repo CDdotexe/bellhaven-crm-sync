@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bellhaven CRM review</title>
+<style>
+  :root { --ink:#1f2328; --muted:#5b6470; --line:#d8dee4; --bg:#f6f8fa; --card:#fff;
+          --accent:#1f6feb; --ok:#1a7f37; --bad:#b42318; --warn:#9a6700; --warnbg:#fff8c5; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 system-ui, sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width:960px; margin:0 auto; padding:20px 16px 80px; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  .sub { color:var(--muted); margin:0 0 16px; }
+  .mode { padding:8px 12px; border-radius:6px; margin-bottom:16px; font-weight:600; }
+  .mode.LIVE { background:#ffebe9; color:var(--bad); }
+  .mode.REHEARSAL { background:#ddf4ff; color:#0550ae; }
+  nav { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
+  nav a { padding:5px 12px; border:1px solid var(--line); border-radius:999px; background:var(--card);
+          color:var(--ink); text-decoration:none; font-size:14px; }
+  nav a.on { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:16px;
+          margin-top:14px; scroll-margin-top:12px; }
+  .card h2 { font-size:18px; margin:6px 0 2px; }
+  .tags span { display:inline-block; font-size:12px; font-weight:600; padding:2px 8px;
+               border-radius:4px; margin-right:6px; background:#eaeef2; }
+  .tags .judgment, .tags .stale, .tags .failed { background:var(--warnbg); color:var(--warn); }
+  .tags .approved { background:#dafbe1; color:var(--ok); }
+  .tags .rejected { background:#ffebe9; color:var(--bad); }
+  .reason { margin:6px 0 12px; color:var(--muted); }
+  .ask { margin:10px 0 12px; padding:12px 14px; border-left:5px solid var(--accent); border-radius:6px;
+         background:#ddf4ff; font-size:18px; font-weight:700; }
+  .steps { list-style:none; counter-reset:step; margin:0 0 14px; padding:0; }
+  .steps li { counter-increment:step; display:grid; grid-template-columns:26px 250px 1fr; gap:10px; align-items:start;
+              padding:8px 10px; border-left:5px solid; border-radius:4px; margin-bottom:5px; font-size:14px; }
+  .steps li::before { content:counter(step); font-weight:700; } .steps b { font-weight:700; }
+  .steps .good { border-color:var(--ok); background:#eafbee; } .steps .warn { border-color:#d4a72c; background:var(--warnbg); }
+  .steps .info { border-color:var(--accent); background:#eef6ff; }
+  .level { margin:10px 0 0; font-weight:700; } .level.l1 { font-weight:600; } .level.l2, .level.l2 + ul { color:var(--muted); font-weight:400; }
+  .level.l0 + ul { font-weight:600; }
+  .suggest { margin-top:14px; padding:12px 14px; border:2px solid var(--line); border-radius:8px; }
+  .suggest .a { font-size:18px; font-weight:700; } .suggest .conf { font-size:13px; font-weight:700; padding:2px 9px; border-radius:999px; margin-left:6px; }
+  .suggest .High { background:#dafbe1; color:#116329; } .suggest .Medium { background:#ddf4ff; color:#0550ae; }
+  .suggest .Judgment { background:var(--warnbg); color:#7d4e00; } .suggest small { color:var(--muted); font-size:13px; }
+  .verify { margin:10px 0 8px; padding:10px 12px; border-radius:6px; background:var(--bg); font-size:14px; }
+  .verify label { display:flex; gap:9px; align-items:flex-start; margin-top:7px; cursor:pointer; }
+  .verify input { margin:4px 0 0; width:16px; height:16px; flex:none; } .verify p { margin:9px 0 4px; color:var(--muted); }
+  .verify input:checked + span { color:var(--muted); }
+  @media (max-width:700px) { .steps li { grid-template-columns:22px 1fr; } .steps span { grid-column:2; } }
+  td.old { color:var(--bad); }
+  .means { margin:14px 0 0; font-size:14px; } .means div { margin-top:3px; }
+  details { margin-top:10px; font-size:14px; } summary { cursor:pointer; font-weight:600; }
+  .first { margin:-4px 0 12px; padding:6px 10px; border-radius:6px; background:var(--warnbg); color:var(--warn); font-size:14px; }
+  .scroll { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; font-size:14px; }
+  th, td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; }
+  td { overflow-wrap:anywhere; }
+  table.diff th:first-child { width:170px; } table.diff th:nth-child(2) { width:32%; }
+  td.new { font-weight:700; color:#116329; background:#f0fff4; }
+  .facts { color:var(--muted); font-size:14px; margin:10px 0 0; }
+  .facts b { color:var(--ink); }
+  ul { margin:6px 0 0; padding-left:20px; font-size:14px; }
+  .result { margin-top:12px; padding:10px 12px; border-radius:6px; background:var(--bg); font-size:14px; }
+  .yes { color:var(--ok); font-weight:600; } .no { color:var(--bad); font-weight:600; }
+  form { display:inline; }
+  .buttons { margin-top:14px; display:flex; gap:10px; }
+  button { font:inherit; font-weight:600; padding:8px 18px; border-radius:6px; border:1px solid var(--line);
+           background:var(--card); cursor:pointer; }
+  button.approve { background:var(--ok); border-color:var(--ok); color:#fff; }
+  button.reject { color:var(--bad); }
+  .empty { color:var(--muted); padding:30px 0; text-align:center; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Bellhaven CRM review</h1>
+  <p class="sub">Proposed corrections from the latest run. Nothing is written until you approve it.</p>
+  <div class="mode {{ mode }}">
+    {% if mode == "LIVE" %}LIVE: Approve writes to the real CRM.
+    {% else %}REHEARSAL: this is a fake copy of the CRM. Nothing real is written.{% endif %}
+  </div>
+
+  <nav>
+    <a class="{{ 'on' if view == 'todo' }}" href="?view=todo&kind={{ kind }}">To review ({{ todo }})</a>
+    <a class="{{ 'on' if view == 'done' }}" href="?view=done&kind={{ kind }}">Decided ({{ counts.get('approved', 0) + counts.get('rejected', 0) }})</a>
+    <a class="{{ 'on' if view == 'all' }}" href="?view=all&kind={{ kind }}">All</a>
+  </nav>
+  <nav>
+    <a class="{{ 'on' if not kind }}" href="?view={{ view }}">Every type</a>
+    {% for k, label in labels.items() %}
+    <a class="{{ 'on' if kind == k }}" href="?view={{ view }}&kind={{ k }}">{{ label }} ({{ by_kind[k] }})</a>
+    {% endfor %}
+  </nav>
+
+  {% for row in rows %}
+  {% set p = row.payload %}
+  <section class="card" id="p{{ row.id }}">
+    <div class="tags">
+      <span>{{ labels[p.kind] }}</span>
+      {% if p.judgment_call %}<span class="judgment">Judgment call</span>{% endif %}
+      {% if row.status != "pending" %}<span class="{{ row.status }}">{{ row.status|capitalize }}</span>{% endif %}
+    </div>
+    <h2>{{ p.title }}</h2>
+    {% set ask = question(p) %}
+    <div class="ask">{{ ask[0] }}</div>
+    <ol class="steps">{% for step, answer, tone in steps(p) %}
+      <li class="{{ tone }}"><b>{{ step }}</b><span>{{ answer }}</span></li>{% endfor %}
+    </ol>
+    {% if p.after and row.status in ["pending", "failed", "stale"] %}
+    <p class="first">Approve &ldquo;{{ p.after }}&rdquo; first. This one points at that account.</p>
+    {% endif %}
+
+    <div class="scroll"><table class="diff">
+      <tr><th>Field</th><th>CRM now</th><th>Would change to</th></tr>
+      {% for c in p.changes %}
+      <tr><td>{{ field_labels.get(c.field, c.field) }}</td><td class="old">{{ c.current if c.current != "" else "(empty)" }}</td><td class="new">{{ c.proposed }}</td></tr>
+      {% endfor %}
+    </table></div>
+
+    <p class="facts">
+      {% if p.snapshot %}
+      Account <b>{{ p.snapshot.name }}</b> ({{ p.snapshot.account_id }}) ·
+      Revenue <b>${{ "{:,.0f}".format(p.revenue) }}</b> · Open AR <b>${{ "{:,.0f}".format(p.ar) }}</b>
+      {% else %}No CRM account yet, so no revenue or AR.{% endif %}
+      {% if p.location %}<br>Website: <b>{{ p.location.name }}</b>, {{ p.location.street }}, {{ p.location.city }}
+      {{ p.location.state }} {{ p.location.zip }} · {{ p.location.care|join(", ") }} ·
+      {{ p.location.administrator }} · {{ p.location.phone }}{% endif %}
+    </p>
+
+    <details open><summary>Evidence</summary>
+      <p class="reason">{{ p.reason }}</p>
+      {% for level, lines in evidence_groups(p) %}
+      <p class="level l{{ ["Decides it", "Backs it up", "Weak clue"].index(level) }}">{{ level }}</p>
+      <ul>{% for line in lines %}<li>{{ line }}</li>{% endfor %}</ul>
+      {% endfor %}
+    </details>
+
+    {% if row.result %}
+    <div class="result">
+      <b>{{ row.result.message }}</b>
+      {% if row.result.checks %}
+      <div class="scroll"><table>
+        <tr><th>Account</th><th>Field</th><th>Sent</th><th>CRM now shows</th><th>Landed</th></tr>
+        {% for c in row.result.checks %}
+        <tr><td>{{ c.account_id }}</td><td>{{ c.field }}</td><td>{{ c.wanted }}</td><td>{{ c.got }}</td>
+            <td class="{{ 'yes' if c.landed else 'no' }}">{{ "Yes" if c.landed else "No" }}</td></tr>
+        {% endfor %}
+      </table></div>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {% if row.status in ["pending", "failed", "stale"] %}
+    {% set s = suggest(p) %}
+    <div class="suggest">
+      <span class="a {{ 'yes' if s[0] == 'Approve' else 'no' }}">Suggested: {{ s[0] }}</span>
+      <span class="conf {{ s[1].split()[0] }}">{{ s[1] if s[1] == "Judgment call" else s[1] ~ " confidence" }}</span>
+      <div>{{ s[2] }}</div>
+      {% if row.status in ["pending", "failed", "stale"] %}
+      {% set checks, otherwise = verify(p) %}
+      <div class="verify"><b>Before you click, check this yourself:</b>
+        {% for c in checks %}<label><input type="checkbox"> <span>{{ c }}</span></label>{% endfor %}
+        <p>{{ otherwise }}</p>
+        {% if site_url %}<a href="{{ site_url }}/communities{{ '/' ~ p.location.slug if p.location else '' }}" target="_blank" rel="noopener">
+          {{ "Open this building's website page" if p.location else "Open the website's community list" }}</a>{% endif %}
+      </div>
+      {% endif %}
+      <small>The suggestion comes from fixed rules. You decide.</small>
+    </div>
+    <div class="means">
+      <div><b class="yes">Approve:</b> {{ ask[1] }}</div>
+      <div><b class="no">Reject:</b> {{ ask[2] }}</div>
+    </div>
+    <div class="buttons">
+      {% if row.status != "stale" %}
+      <form method="post" action="/approve/{{ row.id }}">
+        <button class="approve">{{ "Retry" if row.status == "failed" else "Approve" }}</button>
+      </form>
+      {% endif %}
+      <form method="post" action="/reject/{{ row.id }}">
+        <input type="hidden" name="kind" value="{{ kind }}"><input type="hidden" name="view" value="{{ view }}">
+        <button class="reject">Reject</button>
+      </form>
+    </div>
+    {% elif row.status == "rejected" %}
+    <div class="buttons">
+      <form method="post" action="/reopen/{{ row.id }}"><button>Reopen</button></form>
+    </div>
+    {% endif %}
+  </section>
+  {% else %}
+  <p class="empty">Nothing here.</p>
+  {% endfor %}
+</main>
+</body>
+</html>

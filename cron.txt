@@ -1,0 +1,7 @@
+# Daily run at 6:00 AM on the reviewer's own machine.
+# It reads the website and the CRM and fills the review queue. It never writes to the CRM.
+# Decisions live in data/decisions.db on this machine, which is why this is a local cron
+# line and not a cloud workflow: a cloud runner would start with an empty decision file.
+#
+# Install:  crontab -e   then paste the line below (adjust the folder if yours differs).
+0 6 * * * cd "$HOME/bellhaven-crm-sync" && mkdir -p data && .venv/bin/python run.py >> data/run.log 2>&1
